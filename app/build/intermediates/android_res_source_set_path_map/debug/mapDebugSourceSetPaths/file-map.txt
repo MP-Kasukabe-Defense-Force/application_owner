@@ -1,0 +1,7 @@
+com.example.owner_prototype.app-pngs-0 /Users/gunwoo/AndroidStudioProjects/MKDF/owner_prototype/app/build/generated/res/pngs/debug
+com.example.owner_prototype.app-updated_navigation_xml-1 /Users/gunwoo/AndroidStudioProjects/MKDF/owner_prototype/app/build/generated/updated_navigation_xml/debug
+com.example.owner_prototype.app-packageDebugResources-2 /Users/gunwoo/AndroidStudioProjects/MKDF/owner_prototype/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.example.owner_prototype.app-packageDebugResources-3 /Users/gunwoo/AndroidStudioProjects/MKDF/owner_prototype/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.example.owner_prototype.app-debug-4 /Users/gunwoo/AndroidStudioProjects/MKDF/owner_prototype/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.example.owner_prototype.app-debug-5 /Users/gunwoo/AndroidStudioProjects/MKDF/owner_prototype/app/src/debug/res
+com.example.owner_prototype.app-main-6 /Users/gunwoo/AndroidStudioProjects/MKDF/owner_prototype/app/src/main/res

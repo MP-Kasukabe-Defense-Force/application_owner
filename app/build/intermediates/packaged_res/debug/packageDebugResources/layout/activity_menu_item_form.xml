@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/paper"
+    android:fitsSystemWindows="true">
+
+    <include
+        android:id="@+id/topbar"
+        layout="@layout/include_topbar" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <TextView style="@style/FieldLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="메뉴명" />
+
+            <EditText
+                android:id="@+id/menuNameInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/FieldInput"
+                android:hint="예) 참치김밥"
+                android:layout_marginTop="4dp"
+                tools:ignore="LabelFor" />
+
+            <TextView style="@style/FieldLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="가격 (원)"
+                android:layout_marginTop="14dp" />
+
+            <EditText
+                android:id="@+id/menuPriceInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/FieldInput"
+                android:hint="예) 4000"
+                android:inputType="number"
+                android:layout_marginTop="4dp"
+                tools:ignore="LabelFor" />
+
+            <TextView style="@style/FieldLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="설명"
+                android:layout_marginTop="14dp" />
+
+            <EditText
+                android:id="@+id/menuDescInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/FieldInputMultiline"
+                android:hint="메뉴 설명을 입력하세요"
+                android:layout_marginTop="4dp"
+                tools:ignore="LabelFor" />
+
+            <TextView style="@style/FieldLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="알러지 정보"
+                android:layout_marginTop="14dp" />
+
+            <EditText
+                android:id="@+id/menuAllergyInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/FieldInputMultiline"
+                android:hint="예) 계란, 밀, 새우"
+                android:layout_marginTop="4dp"
+                tools:ignore="LabelFor" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/saveButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        style="@style/CtaPrimary"
+        android:text="저장"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="14dp" />
+</LinearLayout>

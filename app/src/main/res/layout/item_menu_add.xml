@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/menuAddCard"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layerType="software"
+    android:background="@drawable/bg_dashed_yellow"
+    android:gravity="center"
+    android:padding="18dp"
+    android:text="+ 메뉴 추가"
+    android:textColor="@color/ink"
+    android:textSize="18sp"
+    android:textStyle="bold"
+    android:clickable="true"
+    android:focusable="true"
+    android:layout_marginTop="6dp" />
