@@ -21,6 +21,11 @@ class StoreActionsActivity : BaseActivity() {
         storeId = intent.getIntExtra(Extras.STORE_ID, -1)
 
         // 클릭 리스너는 storeId만 필요하므로 동기로 설정
+        findViewById<View>(R.id.actionsStoreCard).setOnClickListener {
+            startActivity(Intent(this, StoreEditActivity::class.java).also {
+                it.putExtra(Extras.STORE_ID, storeId)
+            })
+        }
         findViewById<View>(R.id.actionsCardInfo).setOnClickListener {
             startActivity(Intent(this, StoreInfoActivity::class.java).also {
                 it.putExtra(Extras.STORE_ID, storeId)
@@ -52,7 +57,7 @@ class StoreActionsActivity : BaseActivity() {
         findViewById<TextView>(R.id.actionsStoreSub).text =
             listOfNotNull(store.category, store.address).joinToString(" · ")
         val info = OwnerDataStore.getStoreInfo(storeId)
-        val menuCount = OwnerDataStore.getMenuItemsForStore(storeId).size
+        val menuCount = OwnerDataStore.getMenuItems(storeId).size
         val parts = mutableListOf<String>()
         parts += if (info != null) "정보입력완료" else "정보 미입력"
         parts += "메뉴 ${menuCount}개"

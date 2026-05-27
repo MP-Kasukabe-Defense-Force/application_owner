@@ -34,7 +34,7 @@
             <TextView style="@style/FieldLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="출입문 위치" />
+                android:text="출입문 정보" />
 
             <EditText
                 android:id="@+id/entranceInput"
@@ -48,7 +48,7 @@
             <TextView style="@style/FieldLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="화장실 위치"
+                android:text="화장실 정보"
                 android:layout_marginTop="12dp" />
 
             <EditText
@@ -71,7 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/FieldInputMultiline"
-                android:hint="키오스크에 대한 설명(위치/사용법)"
+                android:hint="키오스크가 없으면 비워두세요&#10;있으면 위치/사용법을 입력하세요"
                 android:layout_marginTop="4dp"
                 tools:ignore="LabelFor" />
 

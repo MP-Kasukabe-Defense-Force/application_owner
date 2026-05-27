@@ -56,14 +56,23 @@
                 android:text="주소"
                 android:layout_marginTop="14dp" />
 
-            <EditText
+            <TextView
                 android:id="@+id/addressInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/FieldInput"
-                android:hint="도로명 주소"
+                android:hint="주소 검색을 눌러 입력해주세요"
                 android:layout_marginTop="4dp"
-                tools:ignore="LabelFor" />
+                android:focusable="false"
+                android:gravity="center_vertical" />
+
+            <Button
+                android:id="@+id/addressSearchButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/CtaSecondary"
+                android:text="주소 검색"
+                android:layout_marginTop="6dp" />
 
             <TextView style="@style/FieldLabel"
                 android:layout_width="match_parent"

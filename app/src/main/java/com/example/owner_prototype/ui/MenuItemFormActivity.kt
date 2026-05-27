@@ -6,7 +6,6 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
-import com.example.owner_prototype.data.MenuCategory
 import com.example.owner_prototype.data.MenuItem
 import com.example.owner_prototype.data.OwnerDataStore
 import kotlinx.coroutines.launch
@@ -24,16 +23,11 @@ class MenuItemFormActivity : BaseActivity() {
         editingItemId = intent.getIntExtra(Extras.MENU_ITEM_ID, -1)
 
         lifecycleScope.launch {
-            val store = OwnerDataStore.getStoreById(storeId) ?: run {
-                Toast.makeText(this@MenuItemFormActivity, "가게를 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
-                finish(); return@launch
-            }
-            val category = OwnerDataStore.ensureDefaultCategory(store.store_id!!)
             val isEdit = editingItemId > 0
             setupTopBar(if (isEdit) "메뉴 수정" else "메뉴 추가", showBack = true)
 
             val existing = if (isEdit) {
-                OwnerDataStore.getMenuItems(category.category_id!!).firstOrNull { it.item_id == editingItemId }
+                OwnerDataStore.getMenuItems(storeId).firstOrNull { it.item_id == editingItemId }
             } else null
 
             if (existing != null) {
@@ -43,11 +37,11 @@ class MenuItemFormActivity : BaseActivity() {
                 findViewById<EditText>(R.id.menuAllergyInput).setText(existing.allergy_info ?: "")
             }
 
-            setupSaveButton(category, existing)
+            setupSaveButton(existing)
         }
     }
 
-    private fun setupSaveButton(category: MenuCategory, existing: MenuItem?) {
+    private fun setupSaveButton(existing: MenuItem?) {
         findViewById<Button>(R.id.saveButton).setOnClickListener {
             val name = findViewById<EditText>(R.id.menuNameInput).text.toString().trim()
             val priceText = findViewById<EditText>(R.id.menuPriceInput).text.toString().trim()
@@ -70,10 +64,10 @@ class MenuItemFormActivity : BaseActivity() {
                         )
                         Toast.makeText(this@MenuItemFormActivity, "메뉴가 수정되었습니다.", Toast.LENGTH_SHORT).show()
                     } else {
-                        val nextOrder = OwnerDataStore.getMenuItems(category.category_id!!).size
+                        val nextOrder = OwnerDataStore.getMenuItems(storeId).size
                         OwnerDataStore.insertMenuItem(
                             MenuItem(
-                                category_id = category.category_id,
+                                store_id = storeId,
                                 name = name,
                                 price = price,
                                 description = desc,

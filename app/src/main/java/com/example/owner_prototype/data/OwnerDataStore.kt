@@ -137,44 +137,16 @@ object OwnerDataStore {
         }
     }
 
-    // ── MenuCategory ────────────────────────────────────────
-
-    suspend fun insertMenuCategory(category: MenuCategory): MenuCategory {
-        return db.from("menucategory").insert(category) { select() }.decodeSingle()
-    }
-
-    suspend fun getMenuCategories(storeId: Int): List<MenuCategory> {
-        return db.from("menucategory").select {
-            filter { eq("store_id", storeId) }
-        }.decodeList()
-    }
-
-    suspend fun ensureDefaultCategory(storeId: Int): MenuCategory {
-        val existing = runCatching {
-            db.from("menucategory").select {
-                filter { eq("store_id", storeId) }
-            }.decodeList<MenuCategory>().firstOrNull()
-        }.getOrNull()
-        if (existing != null) return existing
-        return insertMenuCategory(MenuCategory(store_id = storeId, name = "기본", sort_order = 0))
-    }
-
     // ── MenuItem ────────────────────────────────────────────
 
     suspend fun insertMenuItem(item: MenuItem): MenuItem {
         return db.from("menuitem").insert(item) { select() }.decodeSingle()
     }
 
-    suspend fun getMenuItems(categoryId: Int): List<MenuItem> {
+    suspend fun getMenuItems(storeId: Int): List<MenuItem> {
         return db.from("menuitem").select {
-            filter { eq("category_id", categoryId) }
+            filter { eq("store_id", storeId) }
         }.decodeList<MenuItem>().sortedBy { it.sort_order }
-    }
-
-    suspend fun getMenuItemsForStore(storeId: Int): List<MenuItem> {
-        val catIds = getMenuCategories(storeId).mapNotNull { it.category_id }.toSet()
-        if (catIds.isEmpty()) return emptyList()
-        return catIds.flatMap { getMenuItems(it) }
     }
 
     suspend fun updateMenuItem(item: MenuItem) {

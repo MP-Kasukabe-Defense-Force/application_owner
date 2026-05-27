@@ -1,6 +1,7 @@
 package com.example.owner_prototype.ui
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -9,6 +10,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
 import com.example.owner_prototype.data.OwnerDataStore
@@ -17,9 +19,25 @@ import kotlinx.coroutines.launch
 
 class StoreRegisterActivity : BaseActivity() {
 
-    private val categories = listOf("한식", "분식", "중식", "일식", "기타")
+    private val categories = listOf("한식", "분식", "중식", "일식", "카페", "기타")
     private var selectedCategory: String = categories.first()
     private val chips = mutableListOf<TextView>()
+
+    private var selectedAddress: String? = null
+    private var selectedLatitude: Double? = null
+    private var selectedLongitude: Double? = null
+
+    private val addressLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val data = result.data ?: return@registerForActivityResult
+            selectedAddress = data.getStringExtra(KakaoAddressWebViewActivity.EXTRA_ADDRESS)
+            selectedLatitude = data.getDoubleExtra(KakaoAddressWebViewActivity.EXTRA_LATITUDE, 0.0)
+            selectedLongitude = data.getDoubleExtra(KakaoAddressWebViewActivity.EXTRA_LONGITUDE, 0.0)
+            findViewById<TextView>(R.id.addressInput).text = selectedAddress
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,20 +46,25 @@ class StoreRegisterActivity : BaseActivity() {
 
         buildCategoryChips()
 
+        findViewById<EditText>(R.id.phoneInput).addTextChangedListener(
+            PhoneTextWatcher(findViewById(R.id.phoneInput))
+        )
+        findViewById<Button>(R.id.addressSearchButton).setOnClickListener {
+            addressLauncher.launch(Intent(this, KakaoAddressWebViewActivity::class.java))
+        }
         findViewById<Button>(R.id.saveButton).setOnClickListener { saveStore() }
     }
 
     private fun saveStore() {
         val name = findViewById<EditText>(R.id.storeNameInput).text.toString().trim()
-        val address = findViewById<EditText>(R.id.addressInput).text.toString().trim()
-        val phone = findViewById<EditText>(R.id.phoneInput).text.toString().trim().ifBlank { null }
+        val phone = findViewById<EditText>(R.id.phoneInput).text.toString().filter { it.isDigit() }.ifBlank { null }
         val hours = findViewById<EditText>(R.id.hoursInput).text.toString().trim().ifBlank { null }
 
         if (name.isBlank()) {
             Toast.makeText(this, "상호명을 입력하세요.", Toast.LENGTH_SHORT).show(); return
         }
-        if (address.isBlank()) {
-            Toast.makeText(this, "주소를 입력하세요.", Toast.LENGTH_SHORT).show(); return
+        val address = selectedAddress ?: run {
+            Toast.makeText(this, "주소를 검색해주세요.", Toast.LENGTH_SHORT).show(); return
         }
         val ownerId = OwnerDataStore.currentOwner?.owner_id ?: run {
             Toast.makeText(this, "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
@@ -57,7 +80,9 @@ class StoreRegisterActivity : BaseActivity() {
                         category = selectedCategory,
                         address = address,
                         phone = phone,
-                        business_hours = hours
+                        business_hours = hours,
+                        latitude = selectedLatitude,
+                        longitude = selectedLongitude
                     )
                 )
                 Toast.makeText(this@StoreRegisterActivity, "가게가 등록되었습니다.", Toast.LENGTH_SHORT).show()

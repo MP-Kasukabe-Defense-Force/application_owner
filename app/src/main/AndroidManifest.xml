@@ -33,5 +33,7 @@
         <activity android:name=".ui.MenuRegisterActivity" android:exported="false" />
         <activity android:name=".ui.MenuItemDetailActivity" android:exported="false" />
         <activity android:name=".ui.MenuItemFormActivity" android:exported="false" />
+        <activity android:name=".ui.KakaoAddressWebViewActivity" android:exported="false" />
+        <activity android:name=".ui.StoreEditActivity" android:exported="false" />
     </application>
 </manifest>

@@ -13,3 +13,6 @@ local.properties
 # 키스토어 (보안)
 *.jks
 *.keystore
+
+# API 키
+.env

@@ -56,7 +56,7 @@ class StoreListActivity : BaseActivity() {
             listOfNotNull(store.category, store.address).joinToString(" · ")
         val storeId = store.store_id ?: return
         val info = OwnerDataStore.getStoreInfo(storeId)
-        val menuCount = OwnerDataStore.getMenuItemsForStore(storeId).size
+        val menuCount = OwnerDataStore.getMenuItems(storeId).size
         val parts = mutableListOf<String>()
         parts += if (info != null) "정보입력완료" else "정보 미입력"
         parts += "메뉴 ${menuCount}개"

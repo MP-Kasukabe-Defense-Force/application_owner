@@ -103,18 +103,9 @@ internal data class StoreInfoPatch(
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
-data class MenuCategory(
-    @EncodeDefault(EncodeDefault.Mode.NEVER) val category_id: Int? = null,
-    val store_id: Int,
-    val name: String,
-    val sort_order: Int = 0
-)
-
-@OptIn(ExperimentalSerializationApi::class)
-@Serializable
 data class MenuItem(
     @EncodeDefault(EncodeDefault.Mode.NEVER) val item_id: Int? = null,
-    val category_id: Int,
+    val store_id: Int,
     val name: String,
     val price: Int,
     val description: String? = null,

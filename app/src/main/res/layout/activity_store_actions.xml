@@ -24,12 +24,15 @@
 
             <!-- 선택된 가게 요약 (점선 카드) -->
             <LinearLayout
+                android:id="@+id/actionsStoreCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layerType="software"
                 android:background="@drawable/bg_dashed_card"
                 android:orientation="vertical"
-                android:padding="14dp">
+                android:padding="14dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <TextView
                     android:id="@+id/actionsStoreName"

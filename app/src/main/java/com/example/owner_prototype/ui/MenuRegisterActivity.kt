@@ -31,7 +31,6 @@ class MenuRegisterActivity : BaseActivity() {
                 finish(); return@launch
             }
             setupTopBar("${store.store_name} · 메뉴판", showBack = true)
-            OwnerDataStore.ensureDefaultCategory(storeId)
         }
 
         findViewById<Button>(R.id.saveButton).setOnClickListener {
@@ -49,7 +48,7 @@ class MenuRegisterActivity : BaseActivity() {
         val container = findViewById<LinearLayout>(R.id.menuListContainer)
         container.removeAllViews()
 
-        val items = OwnerDataStore.getMenuItemsForStore(storeId)
+        val items = OwnerDataStore.getMenuItems(storeId)
         val inflater = LayoutInflater.from(this)
 
         for ((idx, item) in items.withIndex()) {

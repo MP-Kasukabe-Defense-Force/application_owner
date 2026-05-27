@@ -53,7 +53,7 @@ class MenuItemDetailActivity : BaseActivity() {
     }
 
     private suspend fun findItem(): MenuItem? =
-        OwnerDataStore.getMenuItemsForStore(storeId).firstOrNull { it.item_id == itemId }
+        OwnerDataStore.getMenuItems(storeId).firstOrNull { it.item_id == itemId }
 
     private fun bind(item: MenuItem) {
         findViewById<TextView>(R.id.detailName).text = item.name
