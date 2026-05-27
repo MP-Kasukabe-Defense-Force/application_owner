@@ -3,7 +3,6 @@ package com.example.owner_prototype.ui
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
-import android.widget.Switch
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
@@ -32,7 +31,6 @@ class StoreInfoActivity : BaseActivity() {
             if (existing != null) {
                 findViewById<EditText>(R.id.entranceInput).setText(existing.entrance_desc ?: "")
                 findViewById<EditText>(R.id.restroomInput).setText(existing.restroom_desc ?: "")
-                findViewById<Switch>(R.id.kioskSwitch).isChecked = existing.kiosk_yesno
                 findViewById<EditText>(R.id.kioskInput).setText(existing.kiosk_desc ?: "")
                 findViewById<EditText>(R.id.counterInput).setText(existing.counter_desc ?: "")
                 findViewById<EditText>(R.id.tableInput).setText(existing.table_desc ?: "")
@@ -47,8 +45,8 @@ class StoreInfoActivity : BaseActivity() {
                             store_id = storeId,
                             entrance_desc = textOrNull(R.id.entranceInput),
                             restroom_desc = textOrNull(R.id.restroomInput),
-                            kiosk_yesno = findViewById<Switch>(R.id.kioskSwitch).isChecked,
                             kiosk_desc = textOrNull(R.id.kioskInput),
+                            kiosk_yesno = textOrNull(R.id.kioskInput) != null,
                             counter_desc = textOrNull(R.id.counterInput),
                             table_desc = textOrNull(R.id.tableInput),
                             landmark_desc = textOrNull(R.id.landmarkInput),

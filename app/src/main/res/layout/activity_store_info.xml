@@ -60,32 +60,18 @@
                 android:layout_marginTop="4dp"
                 tools:ignore="LabelFor" />
 
-            <LinearLayout
+            <TextView style="@style/FieldLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layout_marginTop="12dp">
-
-                <TextView style="@style/FieldLabel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="키오스크 유무" />
-
-                <Switch
-                    android:id="@+id/kioskSwitch"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    tools:ignore="UseSwitchCompatOrMaterialXml" />
-            </LinearLayout>
+                android:text="키오스크 유무"
+                android:layout_marginTop="12dp" />
 
             <EditText
                 android:id="@+id/kioskInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/FieldInputMultiline"
-                android:hint="키오스크가 있다면 위치/사용법"
+                android:hint="키오스크에 대한 설명(위치/사용법)"
                 android:layout_marginTop="4dp"
                 tools:ignore="LabelFor" />
 
