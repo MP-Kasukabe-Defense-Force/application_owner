@@ -5,8 +5,10 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
 import com.example.owner_prototype.data.OwnerDataStore
+import kotlinx.coroutines.launch
 
 class StoreActionsActivity : BaseActivity() {
 
@@ -17,30 +19,34 @@ class StoreActionsActivity : BaseActivity() {
         setContentView(R.layout.activity_store_actions)
 
         storeId = intent.getIntExtra(Extras.STORE_ID, -1)
-        val store = OwnerDataStore.getStoreById(storeId) ?: run {
-            Toast.makeText(this, "가게를 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
-            finish(); return
-        }
-        setupTopBar(store.store_name, showBack = true)
 
+        // 클릭 리스너는 storeId만 필요하므로 동기로 설정
         findViewById<View>(R.id.actionsCardInfo).setOnClickListener {
-            val intent = Intent(this, StoreInfoActivity::class.java)
-            intent.putExtra(Extras.STORE_ID, storeId)
-            startActivity(intent)
+            startActivity(Intent(this, StoreInfoActivity::class.java).also {
+                it.putExtra(Extras.STORE_ID, storeId)
+            })
         }
         findViewById<View>(R.id.actionsCardMenu).setOnClickListener {
-            val intent = Intent(this, MenuRegisterActivity::class.java)
-            intent.putExtra(Extras.STORE_ID, storeId)
-            startActivity(intent)
+            startActivity(Intent(this, MenuRegisterActivity::class.java).also {
+                it.putExtra(Extras.STORE_ID, storeId)
+            })
+        }
+
+        lifecycleScope.launch {
+            val store = OwnerDataStore.getStoreById(storeId) ?: run {
+                Toast.makeText(this@StoreActionsActivity, "가게를 찾을 수 없습니다.", Toast.LENGTH_SHORT).show()
+                finish(); return@launch
+            }
+            setupTopBar(store.store_name, showBack = true)
         }
     }
 
     override fun onResume() {
         super.onResume()
-        refresh()
+        lifecycleScope.launch { refresh() }
     }
 
-    private fun refresh() {
+    private suspend fun refresh() {
         val store = OwnerDataStore.getStoreById(storeId) ?: return
         findViewById<TextView>(R.id.actionsStoreName).text = store.store_name
         findViewById<TextView>(R.id.actionsStoreSub).text =

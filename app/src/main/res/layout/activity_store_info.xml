@@ -122,6 +122,21 @@
             <TextView style="@style/FieldLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:text="랜드마크"
+                android:layout_marginTop="12dp" />
+
+            <EditText
+                android:id="@+id/landmarkInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/FieldInputMultiline"
+                android:hint="식별하기 쉬운 역이나 편의점, 공공장소 등을 기준으로 알려주세요&#10;예) 정왕역 2번출구 직진 약 200m, 파리바게트 맞은편"
+                android:layout_marginTop="4dp"
+                tools:ignore="LabelFor" />
+
+            <TextView style="@style/FieldLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:text="비고"
                 android:layout_marginTop="12dp" />
 

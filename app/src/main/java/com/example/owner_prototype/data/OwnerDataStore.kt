@@ -1,162 +1,192 @@
 package com.example.owner_prototype.data
 
-import java.util.UUID
+import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.providers.builtin.Email
+import io.github.jan.supabase.postgrest.from
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
-/**
- * 메모리 기반 데이터 저장소.
- * API_SPEC.md 의 시그니처를 본떠서 만들었기 때문에,
- * 나중에 Supabase Repository 호출로 본문만 교체하면 화면 코드를 그대로 쓸 수 있다.
- */
 object OwnerDataStore {
 
-    private data class Credential(val email: String, val password: String, val ownerId: Int)
-
-    private val credentials = mutableListOf<Credential>()
-    private val owners = mutableListOf<Owner>()
-    private val stores = mutableListOf<Store>()
-    private val storeInfos = mutableListOf<StoreInfo>()
-    private val menuCategories = mutableListOf<MenuCategory>()
-    private val menuItems = mutableListOf<MenuItem>()
-
-    private var ownerSeq = 0
-    private var storeSeq = 0
-    private var infoSeq = 0
-    private var categorySeq = 0
-    private var itemSeq = 0
+    private val db get() = SupabaseClientProvider.client
 
     var currentOwner: Owner? = null
         private set
 
+    fun isLoggedIn() = currentOwner != null
+
     // ── Auth ────────────────────────────────────────────────
 
-    fun signUp(email: String, password: String, name: String) {
+    suspend fun tryRestoreSession(): Boolean {
+        if (currentOwner != null) return true
+        return try {
+            db.auth.awaitInitialization()
+            val userId = db.auth.currentUserOrNull()?.id ?: return false
+            currentOwner = db.from("owner").select {
+                filter { eq("auth_id", userId) }
+            }.decodeSingle<Owner>()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    suspend fun signUp(email: String, password: String, name: String) {
         require(email.isNotBlank()) { "이메일을 입력하세요." }
         require(password.length >= 4) { "비밀번호는 4자 이상이어야 합니다." }
         require(name.isNotBlank()) { "이름을 입력하세요." }
-        require(credentials.none { it.email.equals(email, ignoreCase = true) }) {
-            "이미 가입된 이메일입니다."
+
+        try {
+            db.auth.signUpWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        } catch (e: Exception) {
+            throw IllegalArgumentException("[signUp 오류] ${e::class.simpleName}: ${e.message}")
         }
 
-        val authId = UUID.randomUUID().toString()
-        val owner = Owner(
-            owner_id = ++ownerSeq,
-            auth_id = authId,
-            name = name,
-            created_at = nowIso()
-        )
-        owners += owner
-        credentials += Credential(email, password, owner.owner_id!!)
-        currentOwner = owner
+        val authId = db.auth.currentUserOrNull()?.id
+            ?: throw IllegalStateException("회원가입 후 사용자 정보를 가져올 수 없습니다.")
+
+        currentOwner = db.from("owner").insert(buildJsonObject {
+            put("auth_id", authId)
+            put("name", name)
+        }) {
+            select()
+        }.decodeSingle<Owner>()
     }
 
-    fun signIn(email: String, password: String) {
-        val cred = credentials.firstOrNull {
-            it.email.equals(email, ignoreCase = true) && it.password == password
-        } ?: throw IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다.")
-        currentOwner = owners.first { it.owner_id == cred.ownerId }
+    suspend fun signIn(email: String, password: String) {
+        try {
+            db.auth.signInWith(Email) {
+                this.email = email
+                this.password = password
+            }
+        } catch (e: Exception) {
+            throw IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다.")
+        }
+
+        val authId = db.auth.currentUserOrNull()?.id
+            ?: throw IllegalArgumentException("로그인 처리 중 오류가 발생했습니다.")
+
+        currentOwner = db.from("owner").select {
+            filter { eq("auth_id", authId) }
+        }.decodeList<Owner>().firstOrNull()
+            ?: throw IllegalArgumentException("owner 테이블에 사용자 정보가 없습니다. RLS 정책 또는 회원가입 INSERT를 확인하세요.")
     }
 
-    fun signOut() {
+    suspend fun signOut() {
+        db.auth.signOut()
         currentOwner = null
     }
 
-    fun isLoggedIn(): Boolean = currentOwner != null
-
     // ── Store ───────────────────────────────────────────────
 
-    fun insertStore(store: Store): Store {
-        val saved = store.copy(store_id = ++storeSeq, created_at = nowIso())
-        stores += saved
-        return saved
+    suspend fun insertStore(store: Store): Store {
+        return db.from("store").insert(store) {
+            select()
+        }.decodeSingle<StoreRow>().toStore()
     }
 
-    fun getStoresByOwner(ownerId: Int): List<Store> =
-        stores.filter { it.owner_id == ownerId }
-
-    /** 현재 로그인한 사장님의 가게 목록. */
-    fun getMyStores(): List<Store> {
+    suspend fun getMyStores(): List<Store> {
         val ownerId = currentOwner?.owner_id ?: return emptyList()
-        return getStoresByOwner(ownerId)
+        return db.from("store").select {
+            filter { eq("owner_id", ownerId) }
+        }.decodeList<StoreRow>().map { it.toStore() }
     }
 
-    fun getStoreById(storeId: Int): Store? =
-        stores.firstOrNull { it.store_id == storeId }
+    suspend fun getStoreById(storeId: Int): Store? {
+        return runCatching {
+            db.from("store").select {
+                filter { eq("store_id", storeId) }
+            }.decodeSingle<StoreRow>().toStore()
+        }.getOrNull()
+    }
 
-    fun updateStore(store: Store) {
+    suspend fun updateStore(store: Store) {
         val id = requireNotNull(store.store_id) { "store_id가 필요합니다." }
-        val idx = stores.indexOfFirst { it.store_id == id }
-        if (idx >= 0) stores[idx] = store
+        db.from("store").update(store) {
+            filter { eq("store_id", id) }
+        }
     }
 
-    // ── StoreInfo ───────────────────────────────────────────
+    // ── StoreInfo (store 테이블 접근성 컬럼 사용) ──────────────
 
-    fun insertStoreInfo(info: StoreInfo): StoreInfo {
-        val saved = info.copy(info_id = ++infoSeq)
-        storeInfos += saved
-        return saved
+    suspend fun getStoreInfo(storeId: Int): StoreInfo? {
+        return runCatching {
+            db.from("store").select {
+                filter { eq("store_id", storeId) }
+            }.decodeSingle<StoreRow>().toStoreInfo()
+        }.getOrNull()
     }
 
-    fun getStoreInfo(storeId: Int): StoreInfo? =
-        storeInfos.firstOrNull { it.store_id == storeId }
-
-    fun upsertStoreInfo(info: StoreInfo): StoreInfo {
-        val existing = storeInfos.indexOfFirst { it.store_id == info.store_id }
-        return if (existing >= 0) {
-            val updated = info.copy(info_id = storeInfos[existing].info_id)
-            storeInfos[existing] = updated
-            updated
-        } else {
-            insertStoreInfo(info)
+    suspend fun upsertStoreInfo(info: StoreInfo) {
+        db.from("store").update(
+            StoreInfoPatch(
+                entrance_desc = info.entrance_desc,
+                restroom_desc = info.restroom_desc,
+                kiosk_yesno = info.kiosk_yesno,
+                kiosk_desc = info.kiosk_desc,
+                counter_desc = info.counter_desc,
+                table_desc = info.table_desc,
+                landmark_desc = info.landmark_desc,
+                extra_desc = info.extra_desc
+            )
+        ) {
+            filter { eq("store_id", info.store_id) }
         }
     }
 
     // ── MenuCategory ────────────────────────────────────────
 
-    fun insertMenuCategory(category: MenuCategory): MenuCategory {
-        val saved = category.copy(category_id = ++categorySeq)
-        menuCategories += saved
-        return saved
+    suspend fun insertMenuCategory(category: MenuCategory): MenuCategory {
+        return db.from("menucategory").insert(category) { select() }.decodeSingle()
     }
 
-    fun getMenuCategories(storeId: Int): List<MenuCategory> =
-        menuCategories.filter { it.store_id == storeId }.sortedBy { it.sort_order }
+    suspend fun getMenuCategories(storeId: Int): List<MenuCategory> {
+        return db.from("menucategory").select {
+            filter { eq("store_id", storeId) }
+        }.decodeList()
+    }
 
-    /** 와이어프레임은 카테고리 개념이 없으므로 가게마다 기본 카테고리 1개를 자동 보장. */
-    fun ensureDefaultCategory(storeId: Int): MenuCategory {
-        val existing = menuCategories.firstOrNull { it.store_id == storeId }
+    suspend fun ensureDefaultCategory(storeId: Int): MenuCategory {
+        val existing = runCatching {
+            db.from("menucategory").select {
+                filter { eq("store_id", storeId) }
+            }.decodeList<MenuCategory>().firstOrNull()
+        }.getOrNull()
         if (existing != null) return existing
-        return insertMenuCategory(
-            MenuCategory(store_id = storeId, name = "기본", sort_order = 0)
-        )
+        return insertMenuCategory(MenuCategory(store_id = storeId, name = "기본", sort_order = 0))
     }
 
     // ── MenuItem ────────────────────────────────────────────
 
-    fun insertMenuItem(item: MenuItem): MenuItem {
-        val saved = item.copy(item_id = ++itemSeq)
-        menuItems += saved
-        return saved
+    suspend fun insertMenuItem(item: MenuItem): MenuItem {
+        return db.from("menuitem").insert(item) { select() }.decodeSingle()
     }
 
-    fun getMenuItems(categoryId: Int): List<MenuItem> =
-        menuItems.filter { it.category_id == categoryId }.sortedBy { it.sort_order }
-
-    fun getMenuItemsForStore(storeId: Int): List<MenuItem> {
-        val catIds = menuCategories.filter { it.store_id == storeId }.mapNotNull { it.category_id }.toSet()
-        return menuItems.filter { it.category_id in catIds }
+    suspend fun getMenuItems(categoryId: Int): List<MenuItem> {
+        return db.from("menuitem").select {
+            filter { eq("category_id", categoryId) }
+        }.decodeList<MenuItem>().sortedBy { it.sort_order }
     }
 
-    fun updateMenuItem(item: MenuItem) {
+    suspend fun getMenuItemsForStore(storeId: Int): List<MenuItem> {
+        val catIds = getMenuCategories(storeId).mapNotNull { it.category_id }.toSet()
+        if (catIds.isEmpty()) return emptyList()
+        return catIds.flatMap { getMenuItems(it) }
+    }
+
+    suspend fun updateMenuItem(item: MenuItem) {
         val id = requireNotNull(item.item_id) { "item_id가 필요합니다." }
-        val idx = menuItems.indexOfFirst { it.item_id == id }
-        if (idx >= 0) menuItems[idx] = item
+        db.from("menuitem").update(item) {
+            filter { eq("item_id", id) }
+        }
     }
 
-    fun deleteMenuItem(itemId: Int) {
-        menuItems.removeAll { it.item_id == itemId }
+    suspend fun deleteMenuItem(itemId: Int) {
+        db.from("menuitem").delete {
+            filter { eq("item_id", itemId) }
+        }
     }
-
-    // ── 유틸 ────────────────────────────────────────────────
-
-    private fun nowIso(): String = java.time.OffsetDateTime.now().toString()
 }

@@ -6,9 +6,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
 import com.example.owner_prototype.data.OwnerDataStore
 import com.example.owner_prototype.data.Store
+import kotlinx.coroutines.launch
 
 class StoreListActivity : BaseActivity() {
 
@@ -20,10 +22,10 @@ class StoreListActivity : BaseActivity() {
 
     override fun onResume() {
         super.onResume()
-        refreshList()
+        lifecycleScope.launch { refreshList() }
     }
 
-    private fun refreshList() {
+    private suspend fun refreshList() {
         val container = findViewById<LinearLayout>(R.id.storeListContainer)
         val empty = findViewById<TextView>(R.id.storeListEmpty)
         container.removeAllViews()
@@ -48,7 +50,7 @@ class StoreListActivity : BaseActivity() {
         }
     }
 
-    private fun bindStoreCard(view: View, store: Store) {
+    private suspend fun bindStoreCard(view: View, store: Store) {
         view.findViewById<TextView>(R.id.storeCardName).text = store.store_name
         view.findViewById<TextView>(R.id.storeCardSub).text =
             listOfNotNull(store.category, store.address).joinToString(" · ")

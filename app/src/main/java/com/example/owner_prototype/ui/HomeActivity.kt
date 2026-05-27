@@ -5,8 +5,10 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
 import com.example.owner_prototype.data.OwnerDataStore
+import kotlinx.coroutines.launch
 
 class HomeActivity : BaseActivity() {
 
@@ -22,18 +24,20 @@ class HomeActivity : BaseActivity() {
             startActivity(Intent(this, StoreListActivity::class.java))
         }
         findViewById<Button>(R.id.homeLogout).setOnClickListener {
-            OwnerDataStore.signOut()
-            startActivity(Intent(this, LoginActivity::class.java))
-            finish()
+            lifecycleScope.launch {
+                OwnerDataStore.signOut()
+                startActivity(Intent(this@HomeActivity, LoginActivity::class.java))
+                finish()
+            }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        refreshSummary()
+        lifecycleScope.launch { refreshSummary() }
     }
 
-    private fun refreshSummary() {
+    private suspend fun refreshSummary() {
         val stores = OwnerDataStore.getMyStores()
         findViewById<TextView>(R.id.homeStoreCount).text = "등록된 가게 ${stores.size}개"
 

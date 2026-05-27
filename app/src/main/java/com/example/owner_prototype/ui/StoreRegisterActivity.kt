@@ -9,9 +9,11 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
 import com.example.owner_prototype.data.OwnerDataStore
 import com.example.owner_prototype.data.Store
+import kotlinx.coroutines.launch
 
 class StoreRegisterActivity : BaseActivity() {
 
@@ -36,30 +38,34 @@ class StoreRegisterActivity : BaseActivity() {
         val hours = findViewById<EditText>(R.id.hoursInput).text.toString().trim().ifBlank { null }
 
         if (name.isBlank()) {
-            Toast.makeText(this, "상호명을 입력하세요.", Toast.LENGTH_SHORT).show()
-            return
+            Toast.makeText(this, "상호명을 입력하세요.", Toast.LENGTH_SHORT).show(); return
         }
         if (address.isBlank()) {
-            Toast.makeText(this, "주소를 입력하세요.", Toast.LENGTH_SHORT).show()
-            return
+            Toast.makeText(this, "주소를 입력하세요.", Toast.LENGTH_SHORT).show(); return
         }
         val ownerId = OwnerDataStore.currentOwner?.owner_id ?: run {
             Toast.makeText(this, "로그인이 필요합니다.", Toast.LENGTH_SHORT).show()
             finish(); return
         }
 
-        OwnerDataStore.insertStore(
-            Store(
-                owner_id = ownerId,
-                store_name = name,
-                category = selectedCategory,
-                address = address,
-                phone = phone,
-                business_hours = hours
-            )
-        )
-        Toast.makeText(this, "가게가 등록되었습니다.", Toast.LENGTH_SHORT).show()
-        finish()
+        lifecycleScope.launch {
+            try {
+                OwnerDataStore.insertStore(
+                    Store(
+                        owner_id = ownerId,
+                        store_name = name,
+                        category = selectedCategory,
+                        address = address,
+                        phone = phone,
+                        business_hours = hours
+                    )
+                )
+                Toast.makeText(this@StoreRegisterActivity, "가게가 등록되었습니다.", Toast.LENGTH_SHORT).show()
+                finish()
+            } catch (e: Exception) {
+                Toast.makeText(this@StoreRegisterActivity, "가게 등록 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun buildCategoryChips() {

@@ -6,9 +6,11 @@ import android.os.Bundle
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import com.example.owner_prototype.R
 import com.example.owner_prototype.data.MenuItem
 import com.example.owner_prototype.data.OwnerDataStore
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -31,28 +33,26 @@ class MenuItemDetailActivity : BaseActivity() {
         }
 
         findViewById<Button>(R.id.editButton).setOnClickListener {
-            val intent = Intent(this, MenuItemFormActivity::class.java)
-            intent.putExtra(Extras.STORE_ID, storeId)
-            intent.putExtra(Extras.MENU_ITEM_ID, itemId)
-            startActivity(intent)
+            startActivity(Intent(this, MenuItemFormActivity::class.java).also {
+                it.putExtra(Extras.STORE_ID, storeId)
+                it.putExtra(Extras.MENU_ITEM_ID, itemId)
+            })
         }
-
         findViewById<Button>(R.id.deleteButton).setOnClickListener {
-            confirmDelete()
+            lifecycleScope.launch { confirmDelete() }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        val item = findItem()
-        if (item == null) {
-            // 직전 화면에서 삭제됐을 수 있음.
-            finish(); return
+        lifecycleScope.launch {
+            val item = findItem()
+            if (item == null) { finish(); return@launch }
+            bind(item)
         }
-        bind(item)
     }
 
-    private fun findItem(): MenuItem? =
+    private suspend fun findItem(): MenuItem? =
         OwnerDataStore.getMenuItemsForStore(storeId).firstOrNull { it.item_id == itemId }
 
     private fun bind(item: MenuItem) {
@@ -64,16 +64,22 @@ class MenuItemDetailActivity : BaseActivity() {
             item.allergy_info?.takeIf { it.isNotBlank() } ?: "—"
     }
 
-    private fun confirmDelete() {
+    private suspend fun confirmDelete() {
         val item = findItem() ?: return
         AlertDialog.Builder(this)
             .setTitle("메뉴 삭제")
             .setMessage("'${item.name}' 메뉴를 삭제하시겠습니까?")
             .setNegativeButton("취소", null)
             .setPositiveButton("삭제") { _, _ ->
-                OwnerDataStore.deleteMenuItem(itemId)
-                Toast.makeText(this, "삭제되었습니다.", Toast.LENGTH_SHORT).show()
-                finish()
+                lifecycleScope.launch {
+                    try {
+                        OwnerDataStore.deleteMenuItem(itemId)
+                        Toast.makeText(this@MenuItemDetailActivity, "삭제되었습니다.", Toast.LENGTH_SHORT).show()
+                        finish()
+                    } catch (e: Exception) {
+                        Toast.makeText(this@MenuItemDetailActivity, "삭제 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
             }
             .show()
     }
